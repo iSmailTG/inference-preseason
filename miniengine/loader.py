@@ -1,4 +1,3 @@
-
 import json, os
 import torch
 from safetensors import safe_open
@@ -6,13 +5,28 @@ from miniengine.block import MyDecoderLayer
 
 
 def load_layer_state_dict(model_dir, layer_idx):
-  # looks easy
-    # Return {key_without_prefix: float32 tensor} for model.layers.{layer_idx}.*  (e.g. 'self_attn.q_proj.weight').
-    # Handle BOTH a single model.safetensors and a sharded checkpoint (model.safetensors.index.json -> weight_map).
-    # Read only the tensors you need (safe_open + get_tensor); never load the whole file.
-    raise NotImplementedError("Day 5, Code I")
+    prefix = f"model.layers.{layer_idx}."                                       # the final dot matters: "model.layers.1." must not match layer 13
+    index_path = os.path.join(model_dir, "model.safetensors.index.json")
+    if os.path.exists(index_path):
+        weight_map = json.load(open(index_path))["weight_map"]
+        keys_by_file = {}
+        for key, fname in weight_map.items():
+            if key.startswith(prefix):
+                keys_by_file.setdefault(fname, []).append(key)
+    else:
+        fname = "model.safetensors"
+        with safe_open(os.path.join(model_dir, fname), framework="pt") as f:
+            keys_by_file = {fname: [k for k in f.keys() if k.startswith(prefix)]}
+    state = {}
+    for fname, keys in keys_by_file.items():
+        with safe_open(os.path.join(model_dir, fname), framework="pt") as f:
+            for key in keys:
+                state[key[len(prefix):]] = f.get_tensor(key).to(torch.float32)
+    return state
 
 
 def load_layer(model_dir, cfg, layer_idx):
-    # Build MyDecoderLayer from cfg, load the state dict with strict=True, return it in eval mode.
-    raise NotImplementedError("Day 5, Code II")
+    layer = MyDecoderLayer(cfg.hidden_size, cfg.intermediate_size, cfg.num_attention_heads,
+                           cfg.num_key_value_heads, cfg.head_dim, cfg.rms_norm_eps)
+    layer.load_state_dict(load_layer_state_dict(model_dir, layer_idx), strict=True)
+    return layer.eval()
