@@ -20,11 +20,10 @@ class MyRMSNorm(nn.Module):
 class MySwiGLU(nn.Module):
     def __init__(self, hidden_size: int, intermediate_size: int, bias: bool = False):
       super().__init__()
-      self.hidden_size = hidden_size
-      self.intermediate_size = intermediate_size
-      self.up_proj = nn.Linear(self.hidden_size, self.intermediate_size, bias=False)
-      self.gate_proj = nn.Linear(self.hidden_size, self.intermediate_size, bias=False)
-      self.down_proj = nn.Linear(self.intermediate_size, self.hidden_size, bias=False)
+      
+      self.up_proj = nn.Linear(hidden_size, intermediate_size, bias=False)
+      self.gate_proj = nn.Linear(hidden_size, intermediate_size, bias=False)
+      self.down_proj = nn.Linear(intermediate_size, hidden_size, bias=False)
     
     def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
       up = self.up_proj(hidden_states)
