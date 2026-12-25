@@ -29,28 +29,7 @@ This plan is a draft. It changes after each week, based on how the week went.
 | `notes/` | Daily notes: answers, vLLM reading notes, real timings | 1 |
 | `archive/` | My earlier attempt at this plan, kept for comparison. It is not part of the current structure | |
 
-## Running it
 
-It runs in Colab; a CPU is enough.
-
-```bash
-pip install -U transformers pytest     # Colab usually has both
-python -m pytest -q tests              # three tests, no download
-```
-
-`check_real.py` is a small library. It reads Qwen3-0.6B from the Hugging Face hub (about 1.5 GB). Use it from a notebook:
-
-```python
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from check_real import check_layer
-
-model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3-0.6B").float().eval()
-tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
-input_ids = tokenizer("The capital of Morocco is", return_tensors="pt").input_ids
-
-max_abs, rel_l2 = check_layer(model, 0, input_ids)     # layer 0; try 13 and 27 too
-print(max_abs, rel_l2)                                 # about 0 when my layer matches the real one
-```
 
 ## Rules for this repo
 
