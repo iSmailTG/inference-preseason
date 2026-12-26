@@ -31,11 +31,6 @@ This plan is a draft. It changes after each week, based on how the week went.
 
 
 
-## Rules for this repo
-
-- Every file here is typed by me, and I can say what it does in one sentence.
-- `archive/` stays closed while I write new code. I open it afterwards, to compare. A file moves into the new structure only after I can explain it in my own words.
-- Tests are small, and I read them before I run them.
 
 ## References
 
